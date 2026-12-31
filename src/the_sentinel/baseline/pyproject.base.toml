@@ -1,0 +1,97 @@
+# Canonical baseline profile for jopedro-labs Python repositories.
+# Defines the target standard used by the-sentinel to detect configuration drift.
+
+[project]
+requires-python = ">=3.14"
+
+[project.optional-dependencies]
+dev = [
+    "bandit>=1.8.0",
+    "mypy>=1.14.0",
+    "pip-audit>=2.7.3",
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.9.0",
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific rules
+    "S",   # flake8-bandit
+    "ANN", # flake8-annotations
+]
+ignore = [
+    "ANN401", # Allow Any only when explicitly justified
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "S101", # Allow assert in test suite
+    "ANN",  # Do not force strict annotations in tests
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+show_error_codes = true
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "build", "dist"]
+skips = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q --strict-markers"
+
+[tool.the_sentinel]
+baseline_version = "1.0"
+target_python_version = "3.14"
+required_dev_tools = [
+    "ruff",
+    "mypy",
+    "bandit",
+    "pip-audit",
+    "pytest",
+    "pytest-cov",
+]
+required_sections = [
+    "project.requires-python",
+    "tool.ruff",
+    "tool.ruff.lint",
+    "tool.ruff.format",
+    "tool.mypy",
+    "tool.bandit",
+]
+
+[tool.the_sentinel.tools.pip_audit]
+strict = true
+ignore_vulns = []
+
+[tool.the_sentinel.tools.gitleaks]
+enabled = true
+no_git = true
+redact = true

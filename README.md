@@ -2,15 +2,17 @@
 
 ![Python 3.14+](https://img.shields.io/badge/python-3.14+-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Version](https://img.shields.io/badge/version-0.1.0-58a6ff?style=flat-square)
+![CI](https://github.com/jopedro-labs/finances-services/actions/workflows/ci.yml/badge.svg?branch=main)
 ![License](https://img.shields.io/badge/license-MIT-607D8B?style=flat-square)
 <br />
 ![Linter](https://img.shields.io/badge/linter-Ruff-000000?style=flat-square&logo=ruff&logoColor=white)
 ![Type Check](https://img.shields.io/badge/types-mypy%20strict-2A6DB2?style=flat-square&logo=python&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
 ![GNU Make](https://img.shields.io/badge/env-GNU%20Make-active?style=flat-square&logo=gnu-make&logoColor=white)
+![Gemini AI](https://img.shields.io/badge/Gemini_AI-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
 <br />
 ![Security](https://img.shields.io/badge/security-Bandit-D97706?style=flat-square&logo=python&logoColor=white)
-![Dependencies](https://img.shields.io/badge/deps-pip--audit-2563EB?style=flat-square&logo=pypi&logoColor=white)
+![Dependencies](https://img.shields.io/badge/deps-pip--audit-2563EB?style=flat-square&logo=python&logoColor=white)
 ![Secrets](https://img.shields.io/badge/secrets-Gitleaks-DC2626?style=flat-square&logo=git&logoColor=white)
 
 Deterministic, local-first repository governance, configuration drift detection, and automated quality auditing engine for Python 3.14+ projects.
@@ -198,7 +200,11 @@ credentials. For credentialed consumers, `the_sentinel.config` exposes
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on pushes and pull requests targeting `main` across two jobs:
 
-- **`quality-and-tests` (Python 3.14):** Installs `.[dev]` and runs `ruff check src tests`, `ruff format --check src tests`, `mypy src tests`, `pytest`, `bandit -r . -f json -q -ll -c pyproject.toml`, and `pip-audit --strict`.
+- **`quality-and-tests` (Python 3.14):** Installs `.[dev]` locally in editable
+  mode and runs `ruff check src tests`, `ruff format --check src tests`,
+  `mypy src tests`, `pytest`, `bandit -r . -f json -q -ll -c pyproject.toml`,
+  and `pip-audit --strict --no-deps` against `pip freeze --exclude-editable`
+  so the local editable `the-sentinel` package is excluded.
 - **`secret-scan` (`fetch-depth: 0`):** Installs pinned `gitleaks`
   `v8.30.1` with SHA-256 checksum verification and runs
   `gitleaks detect --source . --redact --verbose`.

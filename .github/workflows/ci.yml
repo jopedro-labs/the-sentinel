@@ -42,7 +42,11 @@ jobs:
         run: bandit -r . -f json -q -ll -c pyproject.toml
 
       - name: Dependency audit (pip-audit)
-        run: pip-audit --strict
+        run: |
+          REQ_FILE="$(mktemp)"
+          trap 'rm -f "${REQ_FILE}"' EXIT
+          python -m pip freeze --exclude-editable > "${REQ_FILE}"
+          pip-audit --strict --no-deps -r "${REQ_FILE}"
 
   secret-scan:
     runs-on: ubuntu-latest

@@ -1,7 +1,6 @@
 name: CI
 
-permissions:
-  contents: read
+permissions: {}
 
 on:
   push:
@@ -12,6 +11,8 @@ on:
 jobs:
   quality-and-tests:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -50,13 +51,15 @@ jobs:
 
   secret-scan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
-      - name: Install Gitleaks CLI
+      - name: Install Gitleaks CLI (pinned v8.30.1 with SHA256 verification)
         env:
           GITLEAKS_VERSION: "8.30.1"
           GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
@@ -66,11 +69,12 @@ jobs:
           URL="https://github.com/gitleaks/gitleaks/releases/download"
           URL="${URL}/v${GITLEAKS_VERSION}/${ARCHIVE}"
           curl -fsSL "${URL}" -o "/tmp/${ARCHIVE}"
-          echo "${GITLEAKS_SHA256}  /tmp/${ARCHIVE}" | sha256sum -c -
+          echo "${GITLEAKS_SHA256}  /tmp/${ARCHIVE}" | sha256sum --check -
           tar -xzf "/tmp/${ARCHIVE}" -C /tmp gitleaks
           sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
           sudo chmod +x /usr/local/bin/gitleaks
           rm -f "/tmp/${ARCHIVE}"
+          gitleaks version
 
       - name: Run Gitleaks scan
         run: gitleaks detect --source . --redact --verbose
